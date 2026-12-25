@@ -199,6 +199,12 @@ export function SitePanel({
           <strong>{r.vt}</strong>
           <p>{r.reason}</p>
           <p>{r.detail}</p>
+          <button
+            className="link"
+            onClick={() => document.getElementById("site-quote")?.focus()}
+          >
+            Kiểm tra báo giá ↓
+          </button>
           {approve("vt")}
         </article>
         <article>
@@ -206,6 +212,12 @@ export function SitePanel({
           <strong>{r.tc}</strong>
           <p>{r.work}</p>
           <p>{s.permit || "Chưa có phương án"}</p>
+          <button
+            className="link"
+            onClick={() => document.getElementById("site-shifts")?.focus()}
+          >
+            Kiểm tra số ca ↓
+          </button>
           {approve("tc")}
         </article>
       </div>
@@ -275,7 +287,9 @@ export function SitePanel({
         )}
       </div>
       <div className="card pad">
-        <h3>2 · Kiểm tra báo giá và chi phí phát sinh</h3>
+        <h3 id="site-quote" tabIndex={-1}>
+          2 · Kiểm tra báo giá và chi phí phát sinh
+        </h3>
         <div className="sc-grid">
           {field("current", "Mã báo giá hiện hành")}
           {field("version", "Mã bản đang rà")}
@@ -307,7 +321,9 @@ export function SitePanel({
         )}
       </div>
       <div className="card pad">
-        <h3>3 · Khả năng hoàn thành trong số đêm được phép</h3>
+        <h3 id="site-shifts" tabIndex={-1}>
+          3 · Khả năng hoàn thành trong số đêm được phép
+        </h3>
         <div className="sc-grid">
           {field("permit", "Căn cứ khung giờ")}
           {field("hours", "Tổng giờ cần làm")}
