@@ -1103,3 +1103,31 @@ h3,
     border-top: 1px solid var(--line);
   }
 }
+.planning textarea {
+  width: 100%;
+  min-width: 0;
+  line-height: 1.55;
+  font-variant-numeric: tabular-nums;
+}
+.planning-checks {
+  display: grid;
+  gap: 10px;
+  overflow-wrap: anywhere;
+  font-size: 13px;
+}
+.planning-checks .notice {
+  margin: 0;
+}
+.planning-checks summary {
+  color: var(--green);
+  cursor: pointer;
+}
+.planning-checks .chip {
+  justify-self: start;
+  white-space: normal;
+}
+@media (max-width: 760px) {
+  .planning .grid2 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

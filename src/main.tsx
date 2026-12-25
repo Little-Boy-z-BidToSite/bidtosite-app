@@ -64,6 +64,7 @@ import {
 import { assess, audit, metadata, norm, status, number } from "./engine";
 import { readDoc, cite, report, save } from "./io";
 import { Assistant } from "./smart";
+import { PlanningPanel } from "./PlanningPanel";
 
 const nav = ["Tổng quan", "Gói thầu", "Kho năng lực", "Tiêu chuẩn"];
 const icons = [LayoutDashboard, FolderKanban, Building2, BookOpen];
@@ -746,7 +747,7 @@ function App({ initial }: { initial: DB }) {
             </button>
             <button
               className="primary"
-              onClick={() => report(b, c, a, p.company)}
+              onClick={() => report(b, c, a, p.company, db.bids)}
             >
               <Download />
               Xuất báo cáo
@@ -911,6 +912,7 @@ function App({ initial }: { initial: DB }) {
               xuất và khả năng liên danh với HSMT gốc. Người phụ trách quyết
               định dự thầu.
             </small>
+            <PlanningPanel bid={b} all={db.bids} update={update} />
             <div className="row">
               <select
                 aria-label="Quyết định"

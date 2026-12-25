@@ -78,3 +78,14 @@ Bộ thử gồm 13 kiểm thử tự động và kịch bản trình duyệt đ
 
 Dữ liệu mẫu, tình huống và câu huấn luyện đều giả lập. Hình cầu do ImageGen tạo riêng, biểu tượng ứng dụng là SVG của dự án. [Danh sách thư viện và giấy phép](public/THIRD_PARTY.txt) gồm React, Lucide, PDF.js, fflate, idb-keyval, Be Vietnam Pro và công cụ xây dựng. Chạy `node scripts/licenses.mjs` khi thay đổi gói phụ thuộc.
 
+
+## Điều máy và rà giá trước khi chốt gói
+
+Mở **Sàng lọc năng lực**. Dán dòng từ bảng tính, không kèm tiêu đề. Dùng tab hoặc dấu chấm phẩy ngăn cột. Lịch và giá do người dùng nhập, lưu trong trình duyệt, giữ nguyên khi đổi tài liệu và có trong báo cáo TXT. Hãy rà lại khi đổi tệp. Cân nhắc thông tin lịch của gói khác trong báo cáo trước khi chia sẻ.
+
+- Lịch máy dùng ba cột mã máy, ngày đầu, ngày cuối theo dd/mm/yyyy. Dùng mã định danh riêng cho từng thiết bị. Tính cả hai đầu ngày, bỏ qua gói No-Go. Gói mẫu tách khỏi gói người dùng. Lịch trùng là tín hiệu điều phối, chưa đánh giá khả năng thay máy hay điều kiện pháp lý.
+- Bảng giá dùng bốn cột mã dòng duy nhất, khối lượng, đơn giá, thành tiền. Khối lượng nhận tối đa sáu số lẻ sau dấu phẩy. Tiền là đồng nguyên không tách hàng nghìn. Phần lẻ đồng, ô thiếu hay mã trùng cần kiểm tra, chưa tổng hợp khi dữ liệu lỗi. Không tính thuế, giảm giá hay tự sửa giá.
+
+![Hai gói trùng lịch máy và hai dòng sai bù nhau trong dữ liệu minh họa](docs/planning.png)
+
+Chạy npm test và python tests/planning_browser.py với Playwright Chromium và máy chủ cục bộ tại 127.0.0.1 cổng 5173 để thử cả khâu lưu, nạp lại và xuất báo cáo.
