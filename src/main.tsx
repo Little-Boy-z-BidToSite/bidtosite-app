@@ -749,8 +749,21 @@ function App({ initial }: { initial: DB }) {
               <Trash2 />
             </button>
             <button
+              className="btn"
+              onClick={() => {
+                if (
+                  confirm(
+                    "Báo cáo nội bộ có thể chứa mã gói khác, lịch máy, giá và quỹ giờ. Chỉ xuất khi bạn và người nhận được phép xem toàn bộ các gói. Tiếp tục?",
+                  )
+                )
+                  report(b, c, a, p.company, db.bids, capacity);
+              }}
+            >
+              Xuất liên gói
+            </button>
+            <button
               className="primary"
-              onClick={() => report(b, c, a, p.company, db.bids, capacity)}
+              onClick={() => report(b, c, a, p.company)}
             >
               <Download />
               Xuất báo cáo

@@ -30,8 +30,13 @@ with sync_playwright() as pw:
     if len(sys.argv)>1:
         page.mouse.move(0,0)
         panel.screenshot(path=sys.argv[1])
-    with page.expect_download() as download:
+    with page.expect_download() as single:
         page.get_by_text("Xuất báo cáo",exact=True).click()
+    limited=Path(single.value.path()).read_text(encoding="utf8")
+    assert "Phạm vi một gói" in limited and "XD-03" not in limited
+    page.once("dialog",lambda d:d.accept())
+    with page.expect_download() as download:
+        page.get_by_text("Xuất liên gói",exact=True).click()
     report=Path(download.value.path()).read_text(encoding="utf8")
     for text in ["M01 trùng XD-03","Tổng đã nhập 1.600.000 đ · tính lại 1.600.000 đ","+20.000 đ","-20.000 đ"]:
         assert text in report

@@ -111,7 +111,7 @@ export function report(
   c: ReturnType<typeof assess>,
   a: ReturnType<typeof audit>,
   company: string,
-  allBids: Bid[],
+  allBids?: Bid[],
   capacity?: string,
 ) {
   const source = (r: Ref) =>
@@ -182,9 +182,17 @@ export function report(
       .filter((d) => d.pages.some((p) => !p.trim()))
       .map((d) => d.name + " có phần trống hoặc thiếu văn bản."),
     "",
-    ...planningReport(b, allBids),
-    ...preparationReport(b, allBids, capacity),
+    ...(allBids
+      ? [
+          "NỘI BỘ · CÓ DỮ LIỆU LIÊN GÓI",
+          ...planningReport(b, allBids),
+          ...preparationReport(b, allBids, capacity),
+        ]
+      : ["Phạm vi một gói. Đã bỏ phụ lục kế hoạch và phân bổ nguồn lực."]),
     "Chỉ sàng lọc phần văn bản đọc được. Xác minh điều kiện liên danh, tiêu chuẩn và hồ sơ gốc trước khi quyết định.",
   ];
-  save("BidToSite-" + b.code + ".txt", out.join("\n"));
+  save(
+    "BidToSite-" + b.code + (allBids ? "-noi-bo-lien-goi" : "") + ".txt",
+    out.join("\n"),
+  );
 }

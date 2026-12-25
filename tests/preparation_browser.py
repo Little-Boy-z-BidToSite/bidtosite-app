@@ -40,8 +40,13 @@ with sync_playwright() as pw:
     if len(sys.argv)>1:
         p.mouse.move(0,0)
         panel.screenshot(path=sys.argv[1])
-    with p.expect_download() as item:
+    with p.expect_download() as single:
         p.get_by_text("Xuất báo cáo",exact=True).click()
+    limited=Path(single.value.path()).read_text(encoding="utf8")
+    assert "Phạm vi một gói" in limited and "XD-03" not in limited and "GT-02" not in limited
+    p.once("dialog",lambda d:d.accept())
+    with p.expect_download() as item:
+        p.get_by_text("Xuất liên gói",exact=True).click()
     confirm(Path(item.value.path()).read_text(encoding="utf8"))
     for width in (390,768,1120):
         p.set_viewport_size({"width":width,"height":850})

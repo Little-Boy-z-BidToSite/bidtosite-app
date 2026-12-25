@@ -99,3 +99,9 @@ Quỹ giờ chung áp dụng cho một đợt rà ở kho hiện tại, tách g�
 ![Dữ liệu giả lập cho thư bảo lãnh và quỹ 8 giờ](docs/preparation.png)
 
 Chạy python tests/preparation_browser.py với Playwright Chromium và máy chủ cổng 5173 để kiểm tra việc đổi ngày, chọn nhóm, lưu, tải lại và xuất báo cáo.
+
+## Kiểm tra phiên bản và báo cáo
+
+Ở phần tìm đoạn, có thể chọn một chỉ dẫn trong tài liệu biện pháp để giữ cùng tối đa hai đoạn thi công. Đọc lại toàn bộ nội dung trước khi xác nhận gửi. Bộ nối chỉ thử với phản hồi mô phỏng.
+
+**Xuất báo cáo** chỉ lập báo cáo kỹ thuật của gói đang mở và bỏ hai phụ lục kế hoạch. **Xuất liên gói** thêm phụ lục lịch máy, giá, bảo lãnh và phân bổ giờ, cần xác nhận riêng và có hậu tố `-noi-bo-lien-goi`. Đây là bước nhắc quyền chia sẻ. Bản cục bộ chưa xác thực vai trò. Vẫn cần xem lại tên tệp, ghi chú và trích dẫn để tránh lộ nội dung gõ tay.
