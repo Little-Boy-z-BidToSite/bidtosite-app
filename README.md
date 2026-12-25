@@ -105,3 +105,9 @@ Chạy python tests/preparation_browser.py với Playwright Chromium và máy ch
 Ở phần tìm đoạn, có thể chọn một chỉ dẫn trong tài liệu biện pháp để giữ cùng tối đa hai đoạn thi công. Đọc lại toàn bộ nội dung trước khi xác nhận gửi. Bộ nối chỉ thử với phản hồi mô phỏng.
 
 **Xuất báo cáo** chỉ lập báo cáo kỹ thuật của gói đang mở và bỏ hai phụ lục kế hoạch. **Xuất liên gói** thêm phụ lục lịch máy, giá, bảo lãnh và phân bổ giờ, cần xác nhận riêng và có hậu tố `-noi-bo-lien-goi`. Đây là bước nhắc quyền chia sẻ. Bản cục bộ chưa xác thực vai trò. Vẫn cần xem lại tên tệp, ghi chú và trích dẫn để tránh lộ nội dung gõ tay.
+
+## Cách thử phản hồi có chỉ dẫn
+
+Khi kỹ sư chọn một dòng chỉ dẫn, bản thử nhận ra một số mẫu câu chọn bản và hiển thị số đoạn ngay trên máy. Nếu có nhiều số bản, chưa thấy bản được chỉ định hay thấy dấu hiệu chưa phê duyệt, chuyển duyệt tay. Với một số mẫu khác có tín hiệu hiệu lực, người dùng có thể yêu cầu SmartBot hỗ trợ. Hợp đồng nội bộ yêu cầu chỉ số, câu trích và nguyên văn chỉ dẫn trong trường support. Vẫn cần người đọc kiểm tra ý, đặc biệt với cách viết mới.
+
+Chạy `node scripts/revision-probe.mjs` để thử phản hồi giả lập, không kết nối dịch vụ. Chỉ sau khi có quyền, đã cấu hình bộ chuyển đổi của đội cho API BTC và xác nhận hạn mức, dùng tùy chọn `--live` với biến môi trường VNPT_SMARTBOT_URL và VNPT_TOKEN. Chế độ này chỉ gửi ví dụ tự viết, tối đa sáu yêu cầu ở phiên bản hiện tại. Báo cáo ghi trạng thái, thời gian và phán quyết, không ghi khóa. Xác nhận riêng dịch vụ thật, mã mô hình, hóa đơn và chính sách lưu dữ liệu. Không coi ca kiểm tra kết nối là bộ đo hiệu quả khách hàng.

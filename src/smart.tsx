@@ -72,7 +72,10 @@ export function revisionPolicy(
   if (
     ids.length !== 1 ||
     possible < 0 ||
-    /\b(khong|huy|chua|dung lai|loai bo|thu hoi|tam dung|het|cu|cam|thay the|tham khao|ngoai tru)\b/.test(
+    !/\b(ap dung|chap thuan|hien hanh|thi cong theo|phe duyet|co hieu luc)\b/.test(
+      note,
+    ) ||
+    /\b(khong|huy|chua|dung lai|loai bo|thu hoi|tam dung|het|cu|cam|thay the|tham khao|ngoai tru|xem xet|du kien|de xuat|cho|neu|du thao|khi|trinh duyet|tam thoi|xin phe duyet)\b/.test(
       note,
     )
   )

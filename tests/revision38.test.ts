@@ -3,6 +3,24 @@ import { checkedSuggestion, revisionPolicy } from "../src/smart";
 const a = "Bản 01. Lắp khe co giãn bằng bu lông neo.";
 const b = "Bản 02. Lắp khe co giãn bằng thanh neo.";
 const note = "Chỉ dẫn hiện hành yêu cầu triển khai theo bản 02.";
+test("pending, proposed or conditional text cannot authorize an AI suggestion", () => {
+  for (const notice of [
+    "Bản 02 đang trong giai đoạn xem xét.",
+    "Bản 02 đang chờ phê duyệt.",
+    "Dự kiến áp dụng bản 02.",
+    "Nếu được duyệt thì áp dụng bản 02.",
+    "Xin phê duyệt bản 02.",
+  ]) {
+    expect(revisionPolicy([a, b, notice], true).kind).toBe("manual");
+    expect(
+      checkedSuggestion(
+        { index: 1, quote: b, support: notice },
+        [a, b, notice],
+        true,
+      ),
+    ).toBeNull();
+  }
+});
 test("known formats and absent releases never need a model", () => {
   for (const pair of [
     [a, b],

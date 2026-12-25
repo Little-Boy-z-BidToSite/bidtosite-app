@@ -38,8 +38,8 @@ try {
     for (const support of notes) {
       const texts = [...methods, support];
       const policy = revisionPolicy(texts, true);
-      assert.equal(policy.kind, "ask");
       const target = support === notes.at(-1) ? null : methods.indexOf(b);
+      assert.equal(policy.kind, target === null ? "manual" : "ask");
       const wrong = { index: methods.indexOf(a), quote: a, support };
       const right = { index: methods.indexOf(b), quote: b, support };
       const cases = live
@@ -55,6 +55,17 @@ try {
             serviceDown: null,
           };
       for (const [sample, reply] of Object.entries(cases)) {
+        if (policy.kind === "manual") {
+          results.push({
+            notice: notes.indexOf(support),
+            reversed: methods[0] === b,
+            sample,
+            target,
+            status: null,
+            outcome: "manualBeforeCall",
+          });
+          continue;
+        }
         const req = Readable.from([
           JSON.stringify({
             item: "Lắp khe co giãn",
@@ -124,6 +135,7 @@ try {
         count: results.length,
         correct: count("correct"),
         wrong: count("wrong"),
+        manualBeforeCall: count("manualBeforeCall"),
         abstain: count("abstain"),
         error: count("error"),
         results,
