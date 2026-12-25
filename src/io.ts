@@ -1,6 +1,7 @@
 import type { Doc, Bid, Ref } from "./model";
 import { labels } from "./model";
 import { planningReport } from "./planning";
+import { siteReport } from "./site";
 import { preparationReport } from "./preparation";
 import type { assess, audit } from "./engine";
 import { unzipSync, strFromU8 } from "fflate";
@@ -182,6 +183,7 @@ export function report(
       .filter((d) => d.pages.some((p) => !p.trim()))
       .map((d) => d.name + " có phần trống hoặc thiếu văn bản."),
     "",
+    ...siteReport(b.site),
     ...(allBids
       ? [
           "NỘI BỘ · CÓ DỮ LIỆU LIÊN GÓI",

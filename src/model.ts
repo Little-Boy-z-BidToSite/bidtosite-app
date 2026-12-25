@@ -20,6 +20,7 @@ export type Profile = {
 export type Std = { code: string; replacement: string; source: string };
 export type Review = { state: string; note: string; at: string };
 export type Bid = {
+  site?: import("./site").Site;
   id: string;
   name: string;
   location: string;

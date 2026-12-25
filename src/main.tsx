@@ -65,11 +65,13 @@ import { assess, audit, metadata, norm, status, number } from "./engine";
 import { readDoc, cite, report, save } from "./io";
 import { Assistant } from "./smart";
 import { PlanningPanel } from "./PlanningPanel";
+import { change as changeSite } from "./site";
+import { SitePanel } from "./SitePanel";
 import { PreparationPanel } from "./PreparationPanel";
 
 const nav = ["Tổng quan", "Gói thầu", "Kho năng lực", "Tiêu chuẩn"];
 const icons = [LayoutDashboard, FolderKanban, Building2, BookOpen];
-const tabs = ["Tài liệu", "Sàng lọc năng lực", "Rà soát BPTC"];
+const tabs = ["Tài liệu", "Sàng lọc năng lực", "Rà soát BPTC", "Khảo sát"];
 const kinds = Object.keys(labels) as Kind[];
 const format = (s: string) =>
   s ? s.split("-").reverse().join("/") : "Chưa đặt hạn";
@@ -711,7 +713,22 @@ function App({ initial }: { initial: DB }) {
       if (d) docs[k] = d;
       else delete docs[k];
       update(
-        { ...b, docs, reviews: {}, decision: undefined },
+        {
+          ...b,
+          docs,
+          reviews: {},
+          decision: undefined,
+          site:
+            k === "hsmt" && b.site
+              ? changeSite(b.site, {
+                  source: "",
+                  page: "",
+                  clause: "",
+                  verified: false,
+                  checked: false,
+                })
+              : b.site,
+        },
         "Đã cập nhật và đối chiếu tài liệu",
       );
     };
@@ -780,14 +797,14 @@ function App({ initial }: { initial: DB }) {
             .join("   ·   "),
         )}
         <div className="tabs">
-          {tabs.map((t, i) => (
+          {[0, 1, 3, 2].map((i, step) => (
             <button
               className={tab === i ? "active" : ""}
-              key={t}
+              key={i}
               onClick={() => choose(i)}
             >
-              {i > 0 && <b>{i}</b>}
-              {t}
+              {step > 0 && <b>{step}</b>}
+              {tabs[i]}
             </button>
           ))}
         </div>
@@ -797,7 +814,9 @@ function App({ initial }: { initial: DB }) {
             OCR.
           </p>
         )}
-        {tab === 0 ? (
+        {tab === 3 ? (
+          <SitePanel key={b.id} bid={b} update={update} />
+        ) : tab === 0 ? (
           <>
             <div className="grid3">
               {kinds.map((k) => {
