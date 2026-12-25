@@ -30,6 +30,8 @@ export type Bid = {
   reviews: Record<string, Review>;
   sample?: boolean;
   decision?: string;
+  equipment?: string;
+  quotation?: string;
 };
 export type DB = {
   bids: Bid[];
