@@ -1,0 +1,80 @@
+# BidToSite
+
+Trợ lý đấu thầu xây dựng cho [VNPT AI Hackathon, Track 1, đề bài 06](https://vnptai.io/sovereign-intelligence-now). [Hồ sơ dự thi và video song ngữ](https://github.com/Little-Boy-z-BidToSite/bidtosite-proposal).
+
+![Bảng tổng quan với dữ liệu giả lập](docs/dashboard.png)
+
+## Chạy trên máy
+
+Dùng Node.js 22.16 trở lên thuộc nhánh 22 hoặc Node.js 24, npm và trình duyệt Chromium mới. Tại thư mục dự án, chạy
+
+~~~sh
+npm ci
+npm start
+~~~
+
+Trên Windows có thể nhấp đúp **Mo-BidToSite.cmd**. Khi đã có thư viện, luồng cục bộ chạy được không cần mạng. Dùng cùng trình duyệt, hồ sơ người dùng và địa chỉ http://127.0.0.1:5173 để xem lại dữ liệu đã lưu. Dừng máy chủ bằng Ctrl+C. Có thể chạy bản tối ưu bằng `npm run build` rồi `npm run preview` ở cổng 4173, với vùng lưu trữ riêng.
+
+## Demo trong một phút
+
+1. Mở **Xây dựng cầu An Phú** rồi chọn **Sàng lọc năng lực**. Sáu tiêu chí nhận diện đều đạt. Bấm vào HSMT trang 2 để xem yêu cầu.
+2. Trong **Rà soát BPTC**, mở trang 2 rồi mở HSMT trang 1. Tên dự án và địa điểm khác nhau. Trang 4 có sai cấp và tiêu chuẩn đã thay thế. Hạng mục khe co giãn chỉ có nguồn từ BOQ.
+3. Chọn một hạng mục ở **Tìm đoạn liên quan** để xem tối đa ba đoạn xếp hạng trên máy. Kiểm tra nội dung, ghi chú và lưu quyết định. Xuất báo cáo TXT trước khi thay tài liệu. Thay tệp làm mất quyết định duyệt cũ.
+4. **Cài đặt dữ liệu** cho phép khôi phục bộ mẫu hoặc xóa dữ liệu. Tệp mẫu không dùng hồ sơ năng lực thật. Khi muốn xét hồ sơ khác, tạo gói mới.
+
+## Tự thử với tệp có sẵn
+
+Mở **Kho năng lực**, nhập ba năm doanh thu 120, 150, 180 tỷ, kinh nghiệm 10 năm, hai hợp đồng 85 và 62 tỷ (mỗi dòng một số), chứng chỉ “Giám sát hạng II”. Tạo gói và chọn [HSMT](samples/HSMT.pdf), nhập mã tự chọn. Đối chiếu trường trích xuất trước khi lưu. Trong **Tài liệu**, thêm [BOQ](samples/BOQ.csv) và [BPTC](samples/BPTC.pdf). Đây là **cầu Bình Minh**, một trường hợp độc lập với bộ An Phú, có 5 tiêu chí và 4 cảnh báo.
+
+Bộ đọc hỗ trợ PDF có lớp chữ, DOCX, TXT, CSV UTF-8, tối đa 50 MB mỗi tệp. Định vị theo trang PDF hoặc phần ngắt trong DOCX. TXT có thể dùng ký tự ngắt trang form feed. Ưu tiên một điều kiện trên mỗi dòng và BOQ có cột tên công tác. Ví dụ
+
+~~~text
+Tên dự án: Xây dựng cầu Bình Minh
+Địa điểm: Đà Nẵng
+Cấp công trình: II
+Doanh thu bình quân 3 năm tối thiểu 100 tỷ đồng
+Ít nhất 2 hợp đồng tương tự, mỗi hợp đồng từ 60 tỷ đồng
+Kinh nghiệm thi công: 5 năm
+Chứng chỉ: Giám sát hạng II
+Hạng mục: Lắp đặt khe co giãn
+~~~
+
+## Phạm vi phân tích
+
+- **Đọc và truy nguồn** trong [src/io.ts](src/io.ts). PDF.js và fflate xử lý cục bộ. Chỉ lưu văn bản trích xuất, không lưu bản nhị phân. Kiểm tra bản gốc nếu trang không có lớp chữ, dùng nhiều cột hoặc bảng phức tạp. Chưa đọc bản vẽ hay tự OCR.
+- **Quy tắc** trong [src/engine.ts](src/engine.ts). Chuẩn hóa tiền về tỷ đồng, đếm hợp đồng đạt ngưỡng, so kinh nghiệm và chứng chỉ. Cần người xác minh tính tương tự của hợp đồng và hạng chứng chỉ tương đương. Kho năng lực thật dùng chung cho các gói thật, cập nhật sẽ tính lại điểm. Mỗi tiêu chí nhận diện có trọng số bằng nhau. Điểm có thể bỏ sót điều kiện diễn đạt khác, không dự báo xác suất thắng thầu. “Cần liên danh” chỉ là gợi ý khi thiếu doanh thu hoặc hợp đồng.
+- **Rà soát** tìm các trường có nhãn, mã TCVN có năm và dấu hiệu có mô tả cho từng hạng mục. Tên gọi, phủ định, chú thích và câu không theo mẫu có thể gây cảnh báo sai hoặc bị bỏ sót. Danh mục khởi tạo chỉ gồm [2737:1995](https://tieuchuan.vsqi.gov.vn/tieuchuan/view?sohieu=TCVN+2737%3A1995), [2737:2023](https://tieuchuan.vsqi.gov.vn/tieuchuan/view?sohieu=TCVN+2737%3A2023) và [4453:1995](https://tieuchuan.vsqi.gov.vn/tieuchuan/view?sohieu=TCVN+4453%3A1995). Xác minh nguồn và điều kiện áp dụng, cập nhật thủ công trong **Tiêu chuẩn**.
+- **Tìm đoạn** trong [src/evidence.ts](src/evidence.ts). Từ hiếm nhận trọng số IDF cao. Từ điển mở rộng một số thuật ngữ ngành. Naive Bayes đa thức học unigram và bigram từ 20 câu giả lập, điều chỉnh điểm xếp hạng tối đa ±30%. Câu hành chính và câu mô tả thao tác có thể trùng từ khóa. Mô hình chỉ thay đổi thứ tự để kỹ sư xem, không tự đóng lỗi.
+- **Lưu trữ** dùng IndexedDB trình duyệt, chưa mã hóa riêng, chưa có phân quyền, không đồng bộ nhiều tab. Dùng dữ liệu giả lập khi demo. Tránh đưa hồ sơ nhạy cảm lên thiết bị dùng chung hay lưu báo cáo ở nơi công khai.
+
+## Tích hợp VNPT AI ở vòng 2
+
+Bộ nối trong [scripts/review.mjs](scripts/review.mjs) chạy ở Vite dev và preview trên địa chỉ loopback. Mặc định tắt. **Đã kiểm tra bằng phản hồi mô phỏng. Chưa xác thực API VNPT thật.** SmartReader OCR thuộc kế hoạch tiếp theo.
+
+Sau khi nhận đặc tả của BTC, cấu hình máy chủ trung gian của đội để ánh xạ giao thức SmartBot. Sao chép `.env.example` thành `.env.local`. Điền `VNPT_SMARTBOT_URL` là URL HTTPS đã được phép và `VNPT_TOKEN` là token máy chủ, khởi động lại. Không đặt khóa vào biến VITE_ hoặc Git. Giao thức dưới đây là của bộ nối nội bộ, không phải mô tả endpoint chính thức của VNPT.
+
+1. Kỹ sư kiểm tra tên công tác, đọc và đồng ý chia sẻ tối đa 3 đoạn, mỗi đoạn 650 ký tự. Phải ẩn danh trước khi gửi. Không tự gửi toàn bộ hồ sơ hoặc kho năng lực.
+2. Máy chủ cục bộ gửi POST JSON `{"message":"..."}` với Bearer token, không theo chuyển hướng, timeout 20 giây. Phía đội trả `{"index":0,"quote":"trích dẫn nguyên văn"}` hoặc `answer` chứa chuỗi JSON đó. Chỉ số bắt đầu từ 0.
+3. Máy khách kiểm tra chỉ số, đoạn trích từ 10 ký tự và sự hiện diện nguyên văn. Kỹ sư vẫn xác minh ngữ cảnh. Thiếu cấu hình, hết hạn, mất mạng hoặc bằng chứng không khớp đều chuyển về duyệt thủ công.
+
+## Kiểm chứng
+
+~~~sh
+npm test -- --disableConsoleIntercept
+npm run build
+~~~
+
+Để chạy lại kiểm thử trình duyệt, giữ máy chủ tại cổng 5173 và mở cửa sổ lệnh khác.
+
+~~~sh
+python -m pip install playwright python-docx
+python -m playwright install chromium
+python tests/browser.py
+~~~
+
+Bộ thử gồm 13 kiểm thử tự động và kịch bản trình duyệt độc lập. [Thử nghiệm xếp hạng](tests/retrieval.test.ts) dùng 12 cặp đoạn được thiết kế có chủ ý với tên gây nhiễu và một số từ đã có trong từ điển. Số lần chọn đúng đoạn đầu là 1 với khớp tên đầu tiên, 2 với từ khóa có trọng số và từ điển, 10 khi thêm Naive Bayes. Đây là thử nghiệm phát triển, chưa đo hiệu quả thực địa. Hồ sơ 300 trang trong kiểm thử là mảng văn bản giả lập.
+
+## Nguồn và giấy phép
+
+Dữ liệu mẫu, tình huống và câu huấn luyện đều giả lập. Hình cầu do ImageGen tạo riêng, biểu tượng ứng dụng là SVG của dự án. [Danh sách thư viện và giấy phép](public/THIRD_PARTY.txt) gồm React, Lucide, PDF.js, fflate, idb-keyval, Be Vietnam Pro và công cụ xây dựng. Chạy `node scripts/licenses.mjs` khi thay đổi gói phụ thuộc.
+
