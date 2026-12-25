@@ -1131,3 +1131,14 @@ h3,
     grid-template-columns: minmax(0, 1fr);
   }
 }
+.prep input {
+  width: 100%;
+}
+.prep .planning-checks p {
+  margin: 0;
+}
+@media (max-width: 1100px) {
+  .prep.grid2 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

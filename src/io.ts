@@ -1,6 +1,7 @@
 import type { Doc, Bid, Ref } from "./model";
 import { labels } from "./model";
 import { planningReport } from "./planning";
+import { preparationReport } from "./preparation";
 import type { assess, audit } from "./engine";
 import { unzipSync, strFromU8 } from "fflate";
 export async function readDoc(
@@ -111,6 +112,7 @@ export function report(
   a: ReturnType<typeof audit>,
   company: string,
   allBids: Bid[],
+  capacity?: string,
 ) {
   const source = (r: Ref) =>
     cite(b, r) +
@@ -181,6 +183,7 @@ export function report(
       .map((d) => d.name + " có phần trống hoặc thiếu văn bản."),
     "",
     ...planningReport(b, allBids),
+    ...preparationReport(b, allBids, capacity),
     "Chỉ sàng lọc phần văn bản đọc được. Xác minh điều kiện liên danh, tiêu chuẩn và hồ sơ gốc trước khi quyết định.",
   ];
   save("BidToSite-" + b.code + ".txt", out.join("\n"));

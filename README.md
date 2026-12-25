@@ -89,3 +89,13 @@ Mở **Sàng lọc năng lực**. Dán dòng từ bảng tính, không kèm tiê
 ![Hai gói trùng lịch máy và hai dòng sai bù nhau trong dữ liệu minh họa](docs/planning.png)
 
 Chạy npm test và python tests/planning_browser.py với Playwright Chromium và máy chủ cục bộ tại 127.0.0.1 cổng 5173 để thử cả khâu lưu, nạp lại và xuất báo cáo.
+
+## Bảo lãnh và quỹ giờ rà trong cùng đợt
+
+Trong **Sàng lọc năng lực**, nhập ngày hiệu lực thư, số ngày mà hồ sơ yêu cầu và hạn nộp của gói. Khi đổi hạn ở phần chỉnh sửa gói, ứng dụng tính lại số ngày chưa được bảo đảm. Dùng ngày lịch, tính hạn nộp là ngày đầu. Trường chọn ngày hiển thị theo trình duyệt. Dòng kết quả ghi ngày/tháng/năm. Cần đối chiếu giờ, biểu mẫu và điều khoản thực tế. Không có kết luận pháp lý tự động.
+
+Quỹ giờ chung áp dụng cho một đợt rà ở kho hiện tại, tách gói mẫu với gói người dùng. Nhập số giờ nguyên và điểm ưu tiên dương cho các gói cùng đợt. Bỏ cả hai trường để rút gói ra. Gói No-Go được bỏ qua. Thuật toán chọn tập có tổng ưu tiên cao nhất trong giới hạn giờ, nếu bằng điểm ưu tiên tập nhiều gói hơn rồi ít giờ hơn. Các gói được coi là độc lập, kể cả gói Go. Không tự phân ca, giữ chỗ cho gói cam kết hoặc đánh giá thời hạn của cả đợt. Không dùng điểm như xác suất thắng. Báo cáo TXT có thể chứa thông tin các gói khác, cần kiểm tra trước khi chia sẻ.
+
+![Dữ liệu giả lập cho thư bảo lãnh và quỹ 8 giờ](docs/preparation.png)
+
+Chạy python tests/preparation_browser.py với Playwright Chromium và máy chủ cổng 5173 để kiểm tra việc đổi ngày, chọn nhóm, lưu, tải lại và xuất báo cáo.

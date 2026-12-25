@@ -65,6 +65,7 @@ import { assess, audit, metadata, norm, status, number } from "./engine";
 import { readDoc, cite, report, save } from "./io";
 import { Assistant } from "./smart";
 import { PlanningPanel } from "./PlanningPanel";
+import { PreparationPanel } from "./PreparationPanel";
 
 const nav = ["Tổng quan", "Gói thầu", "Kho năng lực", "Tiêu chuẩn"];
 const icons = [LayoutDashboard, FolderKanban, Building2, BookOpen];
@@ -696,6 +697,8 @@ function App({ initial }: { initial: DB }) {
     </>
   );
   function detail({ b, a, c, p }: typeof recent) {
+    const scope = b.sample ? "sample" : "real";
+    const capacity = db.reviewCapacity?.[scope];
     const replace = (k: Kind, d?: Doc) => {
       if (
         (b.docs[k] || Object.keys(b.reviews).length) &&
@@ -747,7 +750,7 @@ function App({ initial }: { initial: DB }) {
             </button>
             <button
               className="primary"
-              onClick={() => report(b, c, a, p.company, db.bids)}
+              onClick={() => report(b, c, a, p.company, db.bids, capacity)}
             >
               <Download />
               Xuất báo cáo
@@ -913,6 +916,21 @@ function App({ initial }: { initial: DB }) {
               định dự thầu.
             </small>
             <PlanningPanel bid={b} all={db.bids} update={update} />
+            <PreparationPanel
+              bid={b}
+              all={db.bids}
+              update={update}
+              capacity={capacity}
+              setCapacity={(value) =>
+                commit(
+                  {
+                    ...db,
+                    reviewCapacity: { ...db.reviewCapacity, [scope]: value },
+                  },
+                  "Đã lưu quỹ giờ",
+                )
+              }
+            />
             <div className="row">
               <select
                 aria-label="Quyết định"
