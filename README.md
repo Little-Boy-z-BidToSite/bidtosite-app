@@ -4,6 +4,12 @@ Trợ lý đấu thầu xây dựng cho [VNPT AI Hackathon, Track 1, đề bài 
 
 ![Bảng tổng quan với dữ liệu giả lập](docs/dashboard.png)
 
+## Khảo sát trước khi chốt giá
+
+Mở cầu An Phú → Khảo sát → Nạp ví dụ VT-07. Nhập mã người rà và xác nhận hai dòng. Đổi báo giá thành “Đã bao gồm phí trung chuyển”, chọn “Đã gồm” và đối chiếu lại. Phí cộng thêm về 0, kết quả thiếu 2 đêm giữ nguyên. Xem [hướng dẫn và đối chứng 3.2](https://github.com/Little-Boy-z-BidToSite/bidtosite-proposal/blob/main/REALITY.md).
+
+Ảnh tùy chọn lưu ở trình duyệt cùng gói thầu. Chỉ dùng ảnh đã được phép, bỏ thông tin nhận diện và siêu dữ liệu nhạy cảm trước khi chọn. Báo cáo văn bản chứa ghi chú và mã biên bản, không kèm ảnh. Người rà tự kiểm tra chứng cứ và giấy phép. Thay ảnh làm mất xác nhận hiện trường và mở lại phần vận chuyển. Chạy thêm `python tests/site_browser.py` khi máy chủ phát triển đang chạy.
+
 ## Chạy trên máy
 
 Dùng Node.js 22.16 trở lên thuộc nhánh 22 hoặc Node.js 24, npm và trình duyệt Chromium mới. Tại thư mục dự án, chạy
@@ -111,3 +117,4 @@ Chạy python tests/preparation_browser.py với Playwright Chromium và máy ch
 Khi kỹ sư chọn một dòng chỉ dẫn, bản thử nhận ra một số mẫu câu chọn bản và hiển thị số đoạn ngay trên máy. Nếu có nhiều số bản, chưa thấy bản được chỉ định hay thấy dấu hiệu chưa phê duyệt, chuyển duyệt tay. Với một số mẫu khác có tín hiệu hiệu lực, người dùng có thể yêu cầu SmartBot hỗ trợ. Hợp đồng nội bộ yêu cầu chỉ số, câu trích và nguyên văn chỉ dẫn trong trường support. Vẫn cần người đọc kiểm tra ý, đặc biệt với cách viết mới.
 
 Chạy `node scripts/revision-probe.mjs` để thử phản hồi giả lập, không kết nối dịch vụ. Chỉ sau khi có quyền, đã cấu hình bộ chuyển đổi của đội cho API BTC và xác nhận hạn mức, dùng tùy chọn `--live` với biến môi trường VNPT_SMARTBOT_URL và VNPT_TOKEN. Chế độ này chỉ gửi ví dụ tự viết, tối đa sáu yêu cầu ở phiên bản hiện tại. Báo cáo ghi trạng thái, thời gian và phán quyết, không ghi khóa. Xác nhận riêng dịch vụ thật, mã mô hình, hóa đơn và chính sách lưu dữ liệu. Không coi ca kiểm tra kết nối là bộ đo hiệu quả khách hàng.
+

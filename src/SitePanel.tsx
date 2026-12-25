@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { Bid } from "./model";
 import {
   emptySite,
@@ -11,6 +11,100 @@ import {
   type Site,
 } from "./site";
 import "./site.css";
+function SitePhoto({
+  photo,
+  save,
+}: {
+  photo?: Blob;
+  save: (blob?: Blob) => void;
+}) {
+  const [candidate, choose] = useState<Blob>();
+  const [message, warn] = useState("");
+  const [preview, setPreview] = useState("");
+  const [ready, allow] = useState(false);
+  const file = candidate ?? photo;
+  useEffect(() => {
+    allow(false);
+    const url = file ? URL.createObjectURL(file) : "";
+    setPreview(url);
+    return () => {
+      if (url) URL.revokeObjectURL(url);
+    };
+  }, [file]);
+  return (
+    <div className="sc-photo">
+      <label>
+        Ảnh khảo sát tùy chọn (JPEG, PNG hoặc WebP, tối đa 5 MB)
+        <input
+          type="file"
+          accept="image/jpeg,image/png,image/webp"
+          onChange={(e) => {
+            const f = e.target.files?.[0];
+            e.target.value = "";
+            if (!f) return;
+            choose(undefined);
+            allow(false);
+            if (
+              !["image/jpeg", "image/png", "image/webp"].includes(f.type) ||
+              !f.size ||
+              f.size > 5000000
+            ) {
+              warn("Kiểm tra định dạng và dung lượng ảnh.");
+              return;
+            }
+            warn("");
+            choose(f.slice(0, f.size, f.type));
+          }}
+        />
+      </label>
+      <p>
+        Chỉ dùng ảnh được phép lưu, đã bỏ thông tin nhạy cảm và dữ liệu vị trí.
+        Ảnh nằm trên máy và không đi kèm báo cáo.
+      </p>
+      {message && <p role="alert">{message}</p>}
+      {preview && (
+        <img
+          key={preview}
+          alt={candidate ? "Ảnh chờ lưu" : "Ảnh tại vị trí khảo sát"}
+          src={preview}
+          onLoad={() => allow(true)}
+          onError={() => {
+            warn("Không đọc được ảnh.");
+            choose(undefined);
+          }}
+        />
+      )}
+      {candidate ? (
+        <>
+          <button
+            className="btn"
+            disabled={!ready}
+            onClick={() => {
+              save(candidate);
+              choose(undefined);
+            }}
+          >
+            Lưu ảnh và rà lại VT-07
+          </button>
+          <button className="btn" onClick={() => choose(undefined)}>
+            Hủy chọn
+          </button>
+        </>
+      ) : (
+        photo && (
+          <button
+            className="btn"
+            onClick={() => {
+              if (confirm("Xóa ảnh lưu tại gói này và mở lại VT-07?")) save();
+            }}
+          >
+            Xóa ảnh
+          </button>
+        )
+      )}
+    </div>
+  );
+}
 export function SitePanel({
   bid,
   update,
@@ -171,6 +265,10 @@ export function SitePanel({
           {s.access === "transfer" && field("depot", "Điểm sang tải")}
           {field("note", "Ghi nhận tại chỗ")}
         </div>
+        <SitePhoto
+          photo={s.photo}
+          save={(photo) => save({ ...change(s, { verified: false }), photo })}
+        />
         {field(
           "verified",
           "Đã kiểm tra trách nhiệm, hiện trường và chứng cứ nhất quán",

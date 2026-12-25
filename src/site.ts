@@ -29,6 +29,7 @@ export const emptySite = {
   hoursChecked: false,
 };
 export type Site = typeof emptySite & {
+  photo?: Blob;
   vt?: Stamp;
   tc?: Stamp;
   history?: string[];
@@ -231,6 +232,7 @@ export function change(s: Site, patch: Partial<typeof emptySite>): Site {
     (k) => patch[k] !== s[k],
   );
   const next = { ...s, ...patch };
+  if (patch.access && patch.access !== "transfer") next.depot = "";
   if (keys.some((k) => workKeys.includes(k))) next.hoursChecked = false;
   if (
     keys.some((k) =>
@@ -309,6 +311,7 @@ export function siteReport(s?: Site) {
     "KHẢO SÁT • Kết quả để rà soát trước khi chốt giá",
     s.clause,
     r.question,
+    ...(s.photo ? ["Có ảnh đối chiếu lưu riêng trên máy."] : []),
     [s.location, s.note, s.evidence, s.depot, s.leg].join(" | "),
     [s.current, s.version, s.quoteLeg, s.quote].join(" | "),
     "VT-07 • " +
