@@ -49,6 +49,29 @@ test("eligibility is independent from method quality", () => {
   expect(a.pending.at(-1)?.ref.kind).toBe("boq");
   expect(a.coverage.filter((x) => x.match)).toHaveLength(2);
 });
+test("continue a turnover requirement across line wraps and a split year range", () => {
+  const b = bid();
+  b.docs.hsmt!.pages = [
+    "Doanh thu bình quân hàng năm\ncủa 03 năm (2021-2022-\n2023) tối thiểu là\n750.000.000 VND.",
+  ];
+  const r = assess(b, { ...example, revenue: ["0,74", "0,75", "0,76"] });
+  expect(r.checks[0].required).toBe("0,75 tỷ");
+  expect(r.checks[0].pass).toBe(true);
+  expect(r.checks[0].ref.page).toBe(1);
+});
+test.each([
+  ["Doanh thu bình quân 3 năm", "tối thiểu là 750.000.000 VND"],
+  ["Doanh thu bình quân 3 năm\n2. Mức tối thiểu là 750.000.000 VND"],
+  ["Doanh thu bình quân 3 năm\nBảo đảm dự thầu tối thiểu là 750.000.000 VND"],
+  ["Doanh thu bình quân 5 năm\ntối thiểu là 750.000.000 VND"],
+])(
+  "a nearby number cannot fill a missing revenue threshold: %s",
+  (...pages) => {
+    const b = bid();
+    b.docs.hsmt!.pages = pages;
+    expect(assess(b, example).checks[0].pass).toBeNull();
+  },
+);
 test("missing data is never a pass", () => {
   const partial = bid();
   partial.docs.hsmt!.pages.push("");

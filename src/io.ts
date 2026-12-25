@@ -26,13 +26,25 @@ export async function readDoc(
         const page = await doc.getPage(i),
           text = await page.getTextContent();
         let y = 0,
+          right = 0,
           out = "";
         for (const t of text.items)
           if ("str" in t) {
-            if (Math.abs(t.transform[5] - y) > 4 && out && !out.endsWith("\n"))
-              out += "\n";
-            out += t.str + (t.hasEOL ? "\n" : " ");
+            if (out && !out.endsWith("\n")) {
+              // PDF.js can split a word at every accented glyph. Preserve
+              // explicit spaces and separate runs only across a visible gap.
+              if (Math.abs(t.transform[5] - y) > 4) out += "\n";
+              else if (
+                t.str &&
+                !/\s$/.test(out) &&
+                !/^\s/.test(t.str) &&
+                t.transform[4] - right > Math.max(0.8, t.height * 0.12)
+              )
+                out += " ";
+            }
+            out += t.str + (t.hasEOL ? "\n" : "");
             y = t.transform[5];
+            right = t.transform[4] + t.width;
           }
         pages.push(out.trim());
         page.cleanup();

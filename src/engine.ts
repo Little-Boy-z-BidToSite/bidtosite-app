@@ -16,7 +16,12 @@ export function lines(b: Bid, kind: Kind) {
       if (!text) continue;
       if (
         /^(chương|phần|mục)\s+[\divx]+/i.test(text) ||
-        /^\d+(\.\d+)*[.)]\s/.test(text)
+        (/^\d+(\.\d+)*[.)]\s/.test(text) &&
+          !(
+            /^20\d\d\)\s/.test(text) &&
+            refs.at(-1)?.page === i + 1 &&
+            /20\d\d[-–]\s*$/.test(refs.at(-1)?.text ?? "")
+          ))
       )
         section = text.slice(0, 125);
       refs.push({ kind, page: i + 1, text, section });
@@ -59,6 +64,40 @@ export type Check = {
 };
 const fmt = (n: number) =>
   n.toLocaleString("vi-VN", { maximumFractionDigits: 9 });
+// Some tender tables put the year count, minimum and amount on separate
+// lines. Do not take a number from a later row, a heading or another page.
+function turnoverClause(req: Ref[], index: number) {
+  const first = req[index];
+  let clause = first.text;
+  if (
+    !/^doanh thu (binh quan|trung binh)\b/.test(norm(clause)) ||
+    amount(clause) !== undefined
+  )
+    return clause;
+  for (const line of req.slice(index + 1, index + 7)) {
+    if (
+      line.page !== first.page ||
+      line.section !== first.section ||
+      /doanh thu|hop dong|kinh nghiem|chung chi|bao dam|bao lanh|tai san|loi nhuan|nguon luc|gia goi thau|vi du/.test(
+        norm(line.text),
+      ) ||
+      /[.;:]\s*$/.test(clause) ||
+      clause.length + line.text.length > 350
+    )
+      break;
+    clause += " " + line.text;
+    if (amount(clause) !== undefined) {
+      const text = norm(clause);
+      if (
+        /\b(?:toi thieu|khong thap hon)(?: la)? \d/.test(text) &&
+        /\b0?3 nam\b/.test(text)
+      )
+        return clause;
+      break;
+    }
+  }
+  return first.text;
+}
 export function assess(b: Bid, p: Profile) {
   const req = lines(b, "hsmt"),
     checks: Check[] = [];
@@ -81,7 +120,7 @@ export function assess(b: Bid, p: Profile) {
   const threshold = contract
     .map((r) => amount(r.text))
     .find((a) => a !== undefined);
-  for (const ref of req) {
+  for (const [index, ref] of req.entries()) {
     const s = ref.text,
       n = norm(s);
     const compare = (
@@ -102,11 +141,12 @@ export function assess(b: Bid, p: Profile) {
       });
     };
     if (n.includes("doanh thu")) {
-      const years = n.match(/(\d+) nam/)?.[1];
+      const clause = turnoverClause(req, index);
+      const years = norm(clause).match(/(\d+) nam/)?.[1];
       compare(
         "Doanh thu bình quân",
-        amount(s),
-        (!years || years === "3") && /binh quan|trung binh/.test(n)
+        amount(clause),
+        (!years || Number(years) === 3) && /binh quan|trung binh/.test(n)
           ? avg
           : undefined,
         " tỷ",
