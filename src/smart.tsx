@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { ScanText } from "lucide-react";
 import { rank } from "./evidence";
-import { lines, needsMethodReview } from "./engine";
+import { lines, needsMethodReview, norm } from "./engine";
 import type { Ref, Bid } from "./model";
 
 export function validateAnswer(
@@ -29,6 +29,76 @@ export function withDirective(matches: ReturnType<typeof rank>, ref?: Ref) {
   return [...methods.slice(0, 2), { ref, text: ref.text, score: 0 }];
 }
 
+// A notice is context, never a substitute for a method. Only resolve a
+// complete, recognized sentence here. A selected notice is always last.
+export function revisionPolicy(
+  texts: string[],
+  pinned: boolean,
+  sections: string[] = [],
+) {
+  const methods = pinned ? texts.slice(0, -1) : texts;
+  const versions = methods.map((t) =>
+    [...norm(t).matchAll(/\bban (\d+)\b/g)].map((m) => m[1]),
+  );
+  if (!pinned)
+    return versions.some((v) => v.length)
+      ? ({ kind: "manual" } as const)
+      : ({ kind: "ask" } as const);
+  const note = norm(texts.at(-1) ?? "");
+  if (
+    !methods.length ||
+    versions.some((v) => v.length !== 1) ||
+    needsMethodReview(note) ||
+    new Set(versions.flat()).size !== methods.length
+  )
+    return { kind: "manual" } as const;
+  const match =
+    note.match(
+      /^(?:thong bao chon ban|chon ban|thi cong theo ban|ho so thi cong can cu vao lan phat hanh) (\d+)(?: cho cong tac nay)?$/,
+    ) ?? note.match(/^ban \d+ chi dung de doi chieu thi cong theo ban (\d+)$/);
+  if (match) {
+    const index = versions.findIndex(([v]) => v === match[1]);
+    if (
+      index < 0 ||
+      needsMethodReview((sections[index] ?? "") + " " + methods[index]) ||
+      note.startsWith("ban " + match[1] + " chi dung")
+    )
+      return { kind: "manual" } as const;
+    return { kind: "local", index } as const;
+  }
+  // Do not infer applicability from an uncovered negation or multiple numbers.
+  const ids = note.match(/\b\d+\b/g) ?? [];
+  const possible = versions.findIndex(([v]) => v === ids[0]);
+  if (
+    ids.length !== 1 ||
+    possible < 0 ||
+    /\b(khong|huy|chua|dung lai|loai bo|thu hoi|tam dung|het|cu|cam|thay the|tham khao|ngoai tru)\b/.test(
+      note,
+    )
+  )
+    return { kind: "manual" } as const;
+  return { kind: "ask", possible } as const;
+}
+
+export function checkedSuggestion(
+  raw: unknown,
+  texts: string[],
+  pinned: boolean,
+  sections: string[] = [],
+) {
+  const policy = revisionPolicy(texts, pinned, sections);
+  if (policy.kind !== "ask") return null;
+  const v = validateAnswer(raw, texts, sections);
+  if (
+    !v ||
+    (pinned &&
+      (v.index !== policy.possible ||
+        (raw as { support?: string }).support !== texts.at(-1)))
+  )
+    return null;
+  return v;
+}
+
 export function Assistant({
   bid,
   items,
@@ -51,7 +121,12 @@ export function Assistant({
       r.page === pin?.page && r.text === pin.text && r.section === pin.section,
   );
   const choices = withDirective(matches, refs[selected]);
+  const candidates = choices.map((c) => c.text);
+  const sections = choices.map((c) => c.ref.section);
+  const pinned = selected >= 0;
+  const policy = revisionPolicy(candidates, pinned, sections);
   async function check() {
+    if (policy.kind !== "ask") return;
     if (
       !confirm(
         "Gửi tên hạng mục và các đoạn hiển thị đến SmartBot qua máy chủ đã cấu hình? Chỉ tiếp tục nếu đã được phép chia sẻ và đã loại thông tin nhạy cảm.",
@@ -60,20 +135,20 @@ export function Assistant({
       return;
     working(true);
     try {
-      const candidates = choices.map((c) => c.text);
       const response = await fetch("/api/review", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ item, candidates }),
+        body: JSON.stringify({ item, candidates, pinned }),
       });
       if (!response.ok) throw Error();
-      const answer = validateAnswer(
+      const answer = checkedSuggestion(
         await response.json(),
         candidates,
-        choices.map((c) => c.ref.section),
+        pinned,
+        sections,
       );
       notify(
-        answer && choices[answer.index].ref !== refs[selected]
+        answer
           ? "SmartBot gợi ý đoạn " +
               (answer.index + 1) +
               " — “" +
@@ -145,7 +220,18 @@ export function Assistant({
           Chưa thấy đoạn liên quan. Kiểm tra thủ công trong Tài liệu.
         </small>
       )}
-      {choices.length > 0 && (
+      {choices.length > 0 && policy.kind === "local" && (
+        <small>
+          Đối chiếu trên máy trỏ tới đoạn {policy.index + 1}. Mở nguồn để xác
+          nhận thao tác. Chưa gửi dữ liệu.
+        </small>
+      )}
+      {choices.length > 0 && policy.kind === "manual" && (
+        <small>
+          Chưa xác định được bản áp dụng. Kiểm tra chỉ dẫn và bản gốc trên máy.
+        </small>
+      )}
+      {choices.length > 0 && policy.kind === "ask" && (
         <button
           disabled={busy || (selected >= 0 && choices.length < 2)}
           className="btn"
