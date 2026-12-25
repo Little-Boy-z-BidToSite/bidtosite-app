@@ -93,6 +93,31 @@ test("BOQ csv and negation", () => {
   expect(workItems(b).map((x) => x.name)).toEqual(["Khoan cọc"]);
   expect(audit(b, standards).coverage[0].match).toBeUndefined();
 });
+test.each([
+  "Phương án đã hủy: Cống hộp được lắp dọc tuyến bằng cần trục.",
+  "Cống hộp chỉ được tính trong bảng đơn giá của gói.",
+  "Cống hộp\nNội dung này đã bị thu hồi theo văn bản điều chỉnh.",
+  "Cống hộp\nChi phí theo bảng tiên lượng được duyệt.",
+  "Không áp dụng biện pháp lắp cống hộp trong giai đoạn này.",
+  "Mục 2. Phương án hết hiệu lực\nCống hộp được lắp bằng cần trục và kiểm tra sau lắp.",
+])("do not treat inactive or price-only evidence as a method: %s", (line) => {
+  const b = bid();
+  b.docs.boq!.pages = ["1,Cống hộp,m"];
+  b.docs.bptc!.pages = [line];
+  expect(audit(b, standards).coverage[0].match).toBeUndefined();
+  expect(
+    validateAnswer({ index: 0, quote: line.slice(-20) }, [line]),
+  ).toBeNull();
+});
+test("a later active method survives a separate withdrawn section", () => {
+  const b = bid();
+  b.docs.boq!.pages = ["1,Cống hộp,m"];
+  b.docs.bptc!.pages = [
+    "Phần I. Phương án đã hủy\nCống hộp được ghép bằng tay theo kế hoạch cũ.",
+    "Phần II. Phương án thay thế\nCống hộp\nDùng cần trục đặt từng đốt và kiểm tra mối nối.",
+  ];
+  expect(audit(b, standards).coverage[0].match?.page).toBe(2);
+});
 test("retrieval and evidence guard", () => {
   const choices = rank(bid(), "Cọc khoan nhồi");
   expect(choices.some((x) => x.ref.page === 3)).toBe(true);

@@ -1,16 +1,22 @@
 import { useState } from "react";
 import { ScanText } from "lucide-react";
 import { rank } from "./evidence";
+import { needsMethodReview } from "./engine";
 import type { Ref, Bid } from "./model";
 
-export function validateAnswer(answer: unknown, candidates: string[]) {
+export function validateAnswer(
+  answer: unknown,
+  candidates: string[],
+  sections: string[] = [],
+) {
   const v = answer as { index: number; quote: string };
   if (
     !v ||
     !Number.isInteger(v.index) ||
     typeof v.quote !== "string" ||
     v.quote.trim().length < 10 ||
-    !candidates[v.index]?.includes(v.quote)
+    !candidates[v.index]?.includes(v.quote) ||
+    needsMethodReview((sections[v.index] ?? "") + " " + candidates[v.index])
   )
     return null;
   return v;
@@ -44,7 +50,11 @@ export function Assistant({
         body: JSON.stringify({ item, candidates }),
       });
       if (!response.ok) throw Error();
-      const answer = validateAnswer(await response.json(), candidates);
+      const answer = validateAnswer(
+        await response.json(),
+        candidates,
+        choices.map((c) => c.ref.section),
+      );
       notify(
         answer
           ? "SmartBot gợi ý đoạn " +

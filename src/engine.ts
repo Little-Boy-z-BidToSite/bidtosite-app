@@ -240,6 +240,20 @@ export function workItems(b: Bid) {
   }
   return items;
 }
+// Conservative veto only. A match here leaves the item for a human to check.
+// Use the whole excerpt, since a verbatim substring can omit a withdrawal.
+export function needsMethodReview(text: string) {
+  const s = norm(text);
+  return (
+    /\b(?:muc luc|khong thi cong|khong thuc hien|khong ap dung|chua co bien phap|da bo yeu cau|het hieu luc|da thay the bang)\b/.test(
+      s,
+    ) ||
+    /\b(?:da|bi|da bi) (?:huy|thu hoi|bai bo|thay the)\b/.test(s) ||
+    /\b(?:bang don gia|bang gia|bang tien luong|bang du toan|chi tinh gia)\b/.test(
+      s,
+    )
+  );
+}
 export function audit(b: Bid, std: Std[]) {
   const src = lines(b, "bptc"),
     req = lines(b, "hsmt"),
@@ -259,6 +273,9 @@ export function audit(b: Bid, std: Std[]) {
     }
   };
   const normalized = src.map((r) => norm(r.text));
+  const reviewOnly = src.map((r) =>
+    needsMethodReview(r.section + " " + r.text),
+  );
   const coverage = workItems(b).map((item) => {
     const expected = norm(item.name);
     return {
@@ -266,9 +283,8 @@ export function audit(b: Bid, std: Std[]) {
       match: src.find((r, i) => {
         const txt = normalized[i];
         if (
-          /muc luc|khong thi cong|khong thuc hien|chua co bien phap|^hang muc|^danh muc/.test(
-            txt,
-          ) ||
+          reviewOnly[i] ||
+          /^(hang muc|danh muc)\b/.test(txt) ||
           !(" " + txt + " ").includes(" " + expected + " ")
         )
           return false;
@@ -279,6 +295,7 @@ export function audit(b: Bid, std: Std[]) {
             after &&
             after.page === r.page &&
             after.section === r.section &&
+            !reviewOnly[i + 1] &&
             after.text.length > 24
           )
         );
