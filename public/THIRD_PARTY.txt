@@ -526,6 +526,7 @@ pdfjs-dist 5.4.624 — Apache-2.0
 picocolors 1.1.1 — ISC (development)
 picomatch 4.0.7 — MIT (development)
 postcss 8.5.35 — MIT (development)
+prettier 3.10.3 — MIT (development)
 react 19.3.1 — MIT
 MIT License
 
