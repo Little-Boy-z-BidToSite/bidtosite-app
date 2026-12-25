@@ -22,6 +22,23 @@ test("VND normalization", () => {
   expect(amount("từ 12,5 tỷ đồng")).toBe(12.5);
   expect(amount("giá trị 65.000 triệu đồng")).toBe(65);
 });
+test("Vietnamese decimal billions retain the third decimal digit", () => {
+  expect(amount("tối thiểu 4,453 tỷ đồng")).toBeCloseTo(4.453, 6);
+  expect(amount("17,286 tỉ")).toBeCloseTo(17.286, 6);
+  expect(amount("1.234,567 tỷ đồng")).toBeCloseTo(1234.567, 6);
+  expect(amount("4.453.000.000 đồng")).toBeCloseTo(4.453, 6);
+  expect(amount("4.453 triệu đồng")).toBeCloseTo(4.453, 6);
+});
+test("public figures replayed in a synthetic one-threshold invitation", () => {
+  const b = bid();
+  b.docs.hsmt!.pages = ["Giá trị hợp đồng tương tự tối thiểu 4,453 tỷ đồng."];
+  const check = (contracts: string) => assess(b, { ...example, contracts });
+  expect(check("17,286").result).toBe("Đạt");
+  expect(check("4,453").result).toBe("Đạt");
+  expect(check("4,452").result).toBe("Cần liên danh");
+  expect(check("0,248").result).toBe("Cần liên danh");
+  expect(check("").result).toBe("Cần kiểm tra");
+});
 test("eligibility is independent from method quality", () => {
   const b = bid(),
     c = assess(b, example),

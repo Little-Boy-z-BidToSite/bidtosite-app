@@ -30,11 +30,17 @@ export function amount(s: string) {
   );
   if (!m) return;
   const unit = norm(m[2]);
+  const raw = m[1].replace(/\s/g, "");
+  // In Vietnamese scaled amounts the comma can mark thousandths:
+  // 4,453 tỷ = 4.453.000.000 đồng. Periods group the integer part.
+  const scaledDecimal =
+    ["ty", "ti", "trieu", "nghin"].includes(unit) &&
+    /^(?:\d+|\d{1,3}(?:\.\d{3})+),\d+$/.test(raw);
   const n = Number(
-    m[1]
-      .replace(/\s/g, "")
-      .replace(/[.,](?=\d{3}(?:[.,]|$))/g, "")
-      .replace(",", "."),
+    (scaledDecimal
+      ? raw.replaceAll(".", "")
+      : raw.replace(/[.,](?=\d{3}(?:[.,]|$))/g, "")
+    ).replace(",", "."),
   );
   if (!Number.isFinite(n)) return;
   return n * ({ ty: 1, ti: 1, trieu: 0.001, nghin: 0.000001 }[unit] ?? 1e-9);
