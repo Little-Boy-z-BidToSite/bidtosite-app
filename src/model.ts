@@ -32,8 +32,14 @@ export type Bid = {
   decision?: string;
   equipment?: string;
   quotation?: string;
+  guaranteeDays?: string;
+  guaranteeStart?: string;
+  guaranteeEnd?: string;
+  reviewHours?: string;
+  priority?: string;
 };
 export type DB = {
+  reviewCapacity?: Partial<Record<"sample" | "real", string>>;
   bids: Bid[];
   profile: Profile;
   sampleProfile: Profile;
