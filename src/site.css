@@ -27,7 +27,7 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  color: #056a62;
+  color: #006e79;
 }
 .site .sc-check input {
   width: 18px;
@@ -49,12 +49,12 @@
 }
 .sc-prompt {
   grid-column: 1/-1;
-  background: #103346;
+  background: #102944;
   color: white;
   padding: 23px 26px;
 }
 .sc-prompt b {
-  color: #72e2cb;
+  color: #6ee4d4;
   font-size: 12px;
   letter-spacing: 1.5px;
 }
@@ -73,7 +73,7 @@
 }
 .sc-summary strong {
   font-size: 30px;
-  color: #007066;
+  color: #006e79;
   display: block;
   margin: 14px 0 6px;
 }
@@ -89,7 +89,7 @@
 .sc-summary small,
 .sc-summary button {
   margin-top: 15px;
-  color: #056a62;
+  color: #006e79;
   font-size: 14px;
 }
 .site button:disabled {
@@ -115,4 +115,26 @@
 }
 .site .sc-photo input {
   max-width: 100%;
+}
+.site h3[id] {
+  scroll-margin-top: 24px;
+}
+.sc-summary .link {
+  min-height: 44px;
+  font-weight: 600;
+  margin-top: auto;
+}
+@media (max-width: 720px) {
+  .sc-summary article,
+  .sc-prompt {
+    padding: 18px;
+  }
+  .site input:not([type="checkbox"]),
+  .site select,
+  .site textarea {
+    font-size: 16px;
+  }
+  .site button {
+    min-height: 44px;
+  }
 }

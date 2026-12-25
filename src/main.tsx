@@ -632,38 +632,64 @@ function App({ initial }: { initial: DB }) {
       )}
     </section>
   );
+  const pendingBids = rows
+    .filter(({ a }) => a.pending.length > 0)
+    .sort((left, right) => right.a.pending.length - left.a.pending.length);
   const dashboard = (
     <>
       {title("Tổng quan đấu thầu", newButton)}
       {recent && (
-        <div className="hero">
-          <div>
-            <div className="eyebrow">
-              <History />
-              GÓI THẦU GẦN NHẤT
-            </div>
-            <h2>{recent.b.name}</h2>
-            <div className="facts">
-              <span>
-                <BriefcaseBusiness />
-                {recent.b.code}
-              </span>
-              {recent.b.location && (
+        <div className="overview">
+          <div className="hero">
+            <div>
+              <div className="eyebrow">
+                <History />
+                GÓI THẦU GẦN NHẤT
+              </div>
+              <h2>{recent.b.name}</h2>
+              <div className="facts">
                 <span>
-                  <MapPin />
-                  {recent.b.location}
+                  <BriefcaseBusiness />
+                  {recent.b.code}
                 </span>
-              )}
-              <span>
-                <CalendarDays />
-                Hạn nộp {format(recent.b.date)}
-              </span>
+                {recent.b.location && (
+                  <span>
+                    <MapPin />
+                    {recent.b.location}
+                  </span>
+                )}
+                <span>
+                  <CalendarDays />
+                  Hạn nộp {format(recent.b.date)}
+                </span>
+              </div>
+              <button className="resume" onClick={() => open(recent.b)}>
+                {recent.b.docs.bptc ? "Tiếp tục rà soát" : "Mở gói thầu"}
+                <ArrowRight />
+              </button>
             </div>
-            <button className="resume" onClick={() => open(recent.b)}>
-              {recent.b.docs.bptc ? "Tiếp tục rà soát" : "Mở gói thầu"}
-              <ArrowRight />
-            </button>
           </div>
+          {pendingBids.length > 0 && (
+            <section className="card priority">
+              <h2>Cần xử lý</h2>
+              <p>Số cảnh báo mở theo gói thầu</p>
+              <div className="priority-list">
+                {pendingBids.map(({ b, a }) => (
+                  <button key={b.id} onClick={() => go(1, b.id, 2)}>
+                    <span>{b.name}</span>
+                    <strong>{a.pending.length}</strong>
+                    <ChevronRight />
+                    <meter
+                      aria-label="Số cảnh báo mở"
+                      min={0}
+                      max={pendingBids[0].a.pending.length}
+                      value={a.pending.length}
+                    />
+                  </button>
+                ))}
+              </div>
+            </section>
+          )}
         </div>
       )}
       <div className="metrics">
@@ -997,6 +1023,19 @@ function App({ initial }: { initial: DB }) {
                     : "Tất cả (" + a.issues.length + ")"}
                 </button>
               </div>
+              {a.issues.length > 0 && (
+                <div className="review-progress">
+                  <span>
+                    Đã xử lý {a.issues.length - a.pending.length}/
+                    {a.issues.length}
+                  </span>
+                  <progress
+                    aria-label="Tiến độ xử lý"
+                    max={a.issues.length}
+                    value={a.issues.length - a.pending.length}
+                  />
+                </div>
+              )}
               {(!b.location.trim() ||
                 !b.grade.trim() ||
                 !a.coverage.length) && (

@@ -169,7 +169,7 @@ export function Assistant({
   }
   if (!items.length) return null;
   return (
-    <section className="card pad stack">
+    <section className="card pad stack evidence" aria-busy={busy}>
       <h3>Tìm đoạn liên quan</h3>
       <small>
         Tìm theo từ khóa và tên gọi khác. Mô hình cục bộ ưu tiên đoạn mô tả cách
@@ -244,7 +244,8 @@ export function Assistant({
           {busy ? "Đang kiểm tra…" : "Hỏi VNPT SmartBot"}
         </button>
       )}
-      {msg && <small>{msg}</small>}
+      {busy && <progress aria-label="Đang xử lý tài liệu" />}
+      {msg && <small role="status">{msg}</small>}
     </section>
   );
 }
