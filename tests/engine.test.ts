@@ -1,7 +1,8 @@
 import {test,expect} from 'vitest'
 import {assess,amount,audit,metadata,status,workItems} from '../src/engine'
 import {seed,blank,example,standards} from '../src/model'
-import {rank,validateAnswer} from '../src/smart'
+import {rank} from '../src/evidence'
+import {validateAnswer} from '../src/smart'
 const bid=()=>seed().bids[0]
 test('extract the canonical fields',()=>expect(metadata(bid())).toEqual({name:bid().name,location:bid().location,grade:'II'}))
 test('VND normalization',()=>{
@@ -52,4 +53,5 @@ test('retrieval and evidence guard',()=>{
  expect(validateAnswer({index:0,quote:'trích dẫn bịa đặt'},text)).toBeNull()
  expect(validateAnswer({index:9,quote:text[0]},text)).toBeNull()
 })
+
 
