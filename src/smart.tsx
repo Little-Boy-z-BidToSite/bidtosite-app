@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { ScanText } from "lucide-react";
 import { rank } from "./evidence";
-import { needsMethodReview } from "./engine";
+import { lines, needsMethodReview } from "./engine";
 import type { Ref, Bid } from "./model";
 
 export function validateAnswer(
@@ -21,6 +21,14 @@ export function validateAnswer(
     return null;
   return v;
 }
+export function withDirective(matches: ReturnType<typeof rank>, ref?: Ref) {
+  if (!ref || !matches.length || ref.text.length > 650) return matches;
+  const methods = matches.filter(
+    (m) => m.ref.page !== ref.page || m.ref.text !== ref.text,
+  );
+  return [...methods.slice(0, 2), { ref, text: ref.text, score: 0 }];
+}
+
 export function Assistant({
   bid,
   items,
@@ -33,7 +41,16 @@ export function Assistant({
   const [item, select] = useState(""),
     [msg, notify] = useState(""),
     [busy, working] = useState(false);
-  const choices = item ? rank(bid, item) : [];
+  const [pin, setPin] = useState<Ref>();
+  const matches = item ? rank(bid, item) : [];
+  const refs = matches.length
+    ? lines(bid, "bptc").filter((r) => r.text.length <= 650)
+    : [];
+  const selected = refs.findIndex(
+    (r) =>
+      r.page === pin?.page && r.text === pin.text && r.section === pin.section,
+  );
+  const choices = withDirective(matches, refs[selected]);
   async function check() {
     if (
       !confirm(
@@ -56,7 +73,7 @@ export function Assistant({
         choices.map((c) => c.ref.section),
       );
       notify(
-        answer
+        answer && choices[answer.index].ref !== refs[selected]
           ? "SmartBot gợi ý đoạn " +
               (answer.index + 1) +
               " — “" +
@@ -86,6 +103,7 @@ export function Assistant({
         disabled={busy}
         onChange={(e) => {
           select(e.target.value);
+          setPin(undefined);
           notify("");
         }}
       >
@@ -94,9 +112,32 @@ export function Assistant({
           <option key={i.name}>{i.name}</option>
         ))}
       </select>
+      {matches.length > 0 && (
+        <label className="stack">
+          Chỉ dẫn phiên bản trong biện pháp (tùy chọn, tối đa 650 ký tự). Khi
+          chọn, giữ tối đa hai đoạn thi công.
+          <select
+            className="btn"
+            style={{ maxWidth: "100%", minWidth: 0, width: "100%" }}
+            value={selected}
+            disabled={busy}
+            onChange={(e) => {
+              setPin(refs[Number(e.target.value)]);
+              notify("");
+            }}
+          >
+            <option value={-1}>Không kèm chỉ dẫn</option>
+            {refs.map((r, i) => (
+              <option value={i} key={i}>
+                Trang {r.page} · {r.text.slice(0, 120)}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
       {choices.map((c, i) => (
         <button className="snippet" key={i} onClick={() => show(c.ref)}>
-          {i + 1}. {c.text}
+          {i + 1}. {c.ref === refs[selected] && "Chỉ dẫn · "} {c.text}
         </button>
       ))}
       {item && !choices.length && (
@@ -105,7 +146,11 @@ export function Assistant({
         </small>
       )}
       {choices.length > 0 && (
-        <button disabled={busy} className="btn" onClick={check}>
+        <button
+          disabled={busy || (selected >= 0 && choices.length < 2)}
+          className="btn"
+          onClick={check}
+        >
           <ScanText />
           {busy ? "Đang kiểm tra…" : "Hỏi VNPT SmartBot"}
         </button>
