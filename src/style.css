@@ -5,11 +5,11 @@ body {
   font:
     14px/1.55 "Be Vietnam Pro",
     sans-serif;
-  color: #192b32;
-  background: #f6f8f9;
-  --line: #e3e8ea;
-  --muted: #657481;
-  --green: #00785f;
+  color: #203750;
+  background: #f1f5fa;
+  --line: #d8e3ed;
+  --muted: #51677d;
+  --green: #006e79;
   --side: 242px;
 }
 button,
@@ -70,8 +70,25 @@ strong,
 b {
   font-weight: 600;
 }
+h1,
+h2,
+h3,
+.metric strong {
+  color: #102944;
+}
+.hero h2 {
+  color: inherit;
+}
+:focus-visible {
+  outline: 3px solid #169ca6;
+  outline-offset: 3px;
+}
+.metric strong,
+td {
+  font-variant-numeric: tabular-nums;
+}
 h1 {
-  font-size: 27px;
+  font-size: 28px;
   font-weight: 700;
   letter-spacing: -1px;
   line-height: 1.35;
@@ -163,7 +180,7 @@ a,
   box-shadow: 0 1px 3px #00392a16;
 }
 .primary:hover {
-  background: #00664d;
+  background: #005762;
   color: white;
 }
 .btn {
@@ -198,7 +215,10 @@ aside {
   position: fixed;
   inset: 0 auto 0 0;
   width: var(--side);
-  background: white;
+  background: #102944;
+  color: white;
+  --line: #324b66;
+  --muted: #b9ccde;
   border-right: 1px solid var(--line);
   padding: 0 16px 22px;
   display: flex;
@@ -214,42 +234,50 @@ aside {
   font-size: 23px;
   letter-spacing: -1px;
   font-weight: 700;
-  color: #123831;
+  color: white;
   gap: 10px;
 }
 .brand img {
   width: 35px;
+  filter: brightness(0) invert(1);
 }
 .navtitle {
   font-size: 10.5px;
   letter-spacing: 1.1px;
-  color: #82909a;
+  color: #a2bbd1;
   font-weight: 600;
   margin: 16px 13px 8px;
 }
 .nav {
   min-height: 44px;
   border-radius: 8px;
-  color: #53616e;
+  color: #d6e4f3;
   font-size: 14px;
   font-weight: 500;
   gap: 13px;
   padding: 0 13px;
 }
-.nav:hover,
-.quick:hover {
-  background: #f4f8f7;
+aside .nav:hover,
+aside .profile:hover,
+aside .brand:hover {
+  color: white;
+  background: #1c405f;
+}
+aside .nav.selected {
+  background: #164e60;
+  color: #93f6e7;
+  box-shadow: inset 3px 0 #55dfc9;
 }
 .selected {
-  color: #00775e;
-  background: #e3f5ef;
+  color: #006e79;
+  background: #def4f2;
   font-weight: 600;
 }
 .nav:not(.quick) span {
   margin-left: auto;
   font-size: 11px;
-  background: #f1f4f6;
-  color: #596670;
+  background: #294966;
+  color: #d6e4f3;
   border-radius: 6px;
   padding: 1px 7px;
 }
@@ -266,7 +294,7 @@ aside {
   gap: 10px;
 }
 .quick svg {
-  color: #80909c;
+  color: #91b8cb;
   width: 16px;
 }
 .quick span,
@@ -337,7 +365,7 @@ header .actions svg {
   height: 22px;
 }
 .local {
-  color: #08785e;
+  color: #006e79;
   font-weight: 500;
   font-size: 12px;
   gap: 6px;
@@ -357,12 +385,102 @@ header .actions svg {
   margin-top: 7px;
   font-size: 13px;
 }
+.overview {
+  display: flex;
+  gap: 18px;
+}
+.overview .hero {
+  flex: 1;
+  min-width: 0;
+}
+.overview .hero > div {
+  max-width: 90%;
+  overflow-wrap: anywhere;
+}
+.overview .hero:after {
+  background: linear-gradient(90deg, #102944 0%, #102944df 40%, #10294438);
+}
+.priority {
+  width: clamp(300px, 32%, 440px);
+  padding: 18px 20px;
+}
+.priority p {
+  font-size: 12px;
+}
+.priority-list {
+  max-height: 139px;
+  overflow: auto;
+  margin-top: 8px;
+}
+.priority-list button {
+  width: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: 4px 10px;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 9px 4px;
+}
+.priority-list button:is(:hover, :focus-visible) {
+  background: #edf5fa;
+  outline-offset: -2px;
+}
+.priority-list span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.priority-list svg {
+  width: 15px;
+  color: var(--muted);
+}
+.priority-list strong {
+  color: #a54a09;
+}
+.priority-list meter {
+  grid-column: 1 / 3;
+  width: 100%;
+  height: 10px;
+}
+.priority-list meter::-webkit-meter-bar {
+  background: #edf1f6;
+  border: 0;
+}
+.priority-list meter::-webkit-meter-optimum-value {
+  background: #ed8b32;
+}
+.review-progress {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  color: var(--green);
+  font-size: 13px;
+}
+.review-progress progress,
+.evidence progress {
+  min-width: 0;
+  flex: 1;
+  width: 100%;
+  accent-color: var(--green);
+}
+.evidence .snippet:hover {
+  background: #def4f2;
+}
+@media (max-width: 880px) {
+  .overview {
+    flex-direction: column;
+    gap: 12px;
+  }
+  .priority {
+    width: 100%;
+  }
+}
 .hero {
   position: relative;
   isolation: isolate;
   border-radius: 16px;
   overflow: hidden;
-  background: #014638;
+  background: #102944;
   color: white;
   padding: 27px 32px;
   min-height: 212px;
@@ -377,14 +495,15 @@ header .actions svg {
   z-index: -1;
 }
 .hero:before {
+  filter: hue-rotate(27deg);
   background: url("/bridge.png") right center/auto 106% no-repeat;
 }
 .hero:after {
   background: linear-gradient(
     90deg,
-    #004638 0%,
-    #004638f5 26%,
-    #004638a0 43%,
+    #102944 0%,
+    #102944f5 26%,
+    #102944a0 43%,
     transparent 71%
   );
 }
@@ -395,7 +514,7 @@ header .actions svg {
   font-size: 11px;
   letter-spacing: 1.25px;
   font-weight: 600;
-  color: #a2e3d1;
+  color: #6ee4d4;
   gap: 8px;
 }
 .hero h2 {
@@ -423,8 +542,8 @@ header .actions svg {
 }
 .resume {
   margin-top: 23px;
-  color: #005944;
-  background: white;
+  color: #102944;
+  background: #86f1de;
   gap: 14px;
   min-height: 37px;
 }
@@ -439,7 +558,7 @@ header .actions svg {
   border-radius: 14px;
   background: white;
   border: 1px solid var(--line);
-  box-shadow: 0 2px 4px #192b3203;
+  box-shadow: 0 2px 4px #20375003;
   min-width: 0;
   overflow-wrap: anywhere;
 }
@@ -465,8 +584,8 @@ header .actions svg {
   color: #326cc4;
 }
 .mint {
-  background: #dff6ef;
-  color: #007e60;
+  background: #def4f2;
+  color: #006e79;
 }
 .gold {
   background: #fff2df;
@@ -554,8 +673,8 @@ th {
 }
 th {
   font-size: 12px;
-  color: #6b7885;
-  background: #f8fafb;
+  color: #435a72;
+  background: #edf3f8;
   font-weight: 500;
   padding-block: 12px;
 }
@@ -574,7 +693,7 @@ td:last-child > svg {
   cursor: pointer;
 }
 .list tbody tr:hover {
-  background: #f9fcfb;
+  background: #f2fafa;
 }
 .project {
   font-weight: 600;
@@ -860,8 +979,8 @@ h3,
   .hero:after {
     background: linear-gradient(
       90deg,
-      #014638 7%,
-      #014638d9 40%,
+      #102944 7%,
+      #102944d9 40%,
       transparent 78%
     );
   }
@@ -936,9 +1055,9 @@ h3,
   .hero:after {
     background: linear-gradient(
       105deg,
-      #004638 0%,
-      #004638d9 45%,
-      #00463844 100%
+      #102944 0%,
+      #102944d9 45%,
+      #10294444 100%
     );
   }
   .facts {
