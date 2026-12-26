@@ -116,8 +116,12 @@ export function SitePanel({
     r = inspect(s);
   const [name, setName] = useState("");
   const options = useMemo(() => clauses(bid.docs.hsmt), [bid.docs.hsmt]);
-  const save = (site: Site) => update({ ...bid, site });
-  const patch = (values: Partial<typeof emptySite>) => save(change(s, values));
+  const save = (site: Site, note?: string) => update({ ...bid, site }, note);
+  const patch = (values: Partial<typeof emptySite>) =>
+    save(
+      change(s, values),
+      values.checked ? "Đã lưu đối chiếu báo giá" : undefined,
+    );
   const field = (
     key: keyof typeof emptySite,
     label: string,
@@ -279,7 +283,12 @@ export function SitePanel({
         </div>
         <SitePhoto
           photo={s.photo}
-          save={(photo) => save({ ...change(s, { verified: false }), photo })}
+          save={(photo) =>
+            save(
+              { ...change(s, { verified: false }), photo },
+              photo ? "Đã lưu ảnh khảo sát" : "Đã xóa ảnh khảo sát",
+            )
+          }
         />
         {field(
           "verified",

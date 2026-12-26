@@ -76,9 +76,13 @@ npm run build
 python -m pip install playwright python-docx
 python -m playwright install chromium
 python tests/browser.py
+python tests/planning_browser.py
+python tests/preparation_browser.py
+python tests/site_browser.py
+node scripts/revision-probe.mjs
 ~~~
 
-Bộ thử gồm 13 kiểm thử tự động và kịch bản trình duyệt độc lập. [Thử nghiệm xếp hạng](tests/retrieval.test.ts) dùng 12 cặp đoạn được thiết kế có chủ ý với tên gây nhiễu và một số từ đã có trong từ điển. Số lần chọn đúng đoạn đầu là 1 với khớp tên đầu tiên, 2 với từ khóa có trọng số và từ điển, 10 khi thêm Naive Bayes. Đây là thử nghiệm phát triển, chưa đo hiệu quả thực địa. Hồ sơ 300 trang trong kiểm thử là mảng văn bản giả lập.
+Bộ thử gồm 68 kiểm thử Vitest và bốn kịch bản trình duyệt. Kịch bản khảo sát chờ thông báo ghi dữ liệu thành công cho từng thao tác, sau đó tải lại trang để kiểm tra ảnh, trạng thái duyệt và báo cáo. [Thử nghiệm xếp hạng](tests/retrieval.test.ts) dùng 12 cặp đoạn được thiết kế có chủ ý với tên gây nhiễu và một số từ đã có trong từ điển. Số lần chọn đúng đoạn đầu là 1 với khớp tên đầu tiên, 2 với từ khóa có trọng số và từ điển, 10 khi thêm Naive Bayes. Đây là thử nghiệm phát triển, chưa đo hiệu quả thực địa. Hồ sơ 300 trang trong kiểm thử là mảng văn bản giả lập.
 
 ## Nguồn và giấy phép
 
